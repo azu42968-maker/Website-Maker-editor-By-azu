@@ -254,7 +254,7 @@ html { scrollbar-color: var(--border) transparent; }
 .s-title { font-family: Anton, sans-serif; font-size: 1.6rem; }
 .s-sub { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.05rem; }
 .s-par { font-size: .82rem; color: var(--text-dim); }
-.s-neon { font-family: Orbitron, sans-serif; font-weight: 800; color: #19ff3b; background: #050805; padding: .3rem .8rem; border-radius: 4px; }
+.s-neon { font-family: Orbitron, sans-serif; font-weight: 800; color: #ffffff; background: transparent; padding: .3rem .8rem; border-radius: 4px; }
 
 .row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .7rem 0; font-size: 12px; }
 .row input[type="number"] { width: 90px; height: 30px; padding: 0 .5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-input); }
@@ -448,7 +448,7 @@ body[data-mode="site"] .site-wrap { display: block; }
 .donate {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
   height: 32px; padding: 0 .95rem; border-radius: 999px; border: 0;
-  background: linear-gradient(110deg, #ff2e93, #ffb300, #19ff3b, #00c8ff, #ff2e93);
+  background: linear-gradient(110deg, #ff2e93, #ffb300, #ffffff, #00c8ff, #ff2e93);
   background-size: 300% 100%;
   color: #120016; font-size: 13px; font-weight: 800; letter-spacing: .3px; text-decoration: none; white-space: nowrap;
   box-shadow: 0 0 0 0 rgba(255, 46, 147, .7), 0 0 14px rgba(255, 179, 0, .55);

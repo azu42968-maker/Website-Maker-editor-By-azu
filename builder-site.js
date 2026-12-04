@@ -665,7 +665,7 @@
   guard('click', '#undoBtn', () => go(-1));
   guard('click', '#redoBtn', () => go(1));
 
-  const GREEN = '#19ff3b';
+  const GREEN = '#ffffff';
   const GFONTS = 'https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;800&family=Permanent+Marker&family=Playfair+Display:wght@500;800&family=Poppins:wght@400;600;800&family=Press+Start+2P&family=Rubik:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap';
   const BTN = 'display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:56px;padding:0 28px;font-family:\'Space Grotesk\',sans-serif;font-size:18px;font-weight:700;letter-spacing:1px;text-decoration:none;border-radius:4px;';
   // Mismos elementos del panel, pero en el flujo normal de la página (no posicionados a mano)
@@ -673,13 +673,13 @@
     title:     { tag: 'h1', text: 'TÍTULO GRANDE', css: "font-family:'Anton',sans-serif;font-size:96px;line-height:1.05;font-weight:400;margin:0;width:700px" },
     subtitle:  { tag: 'h2', text: 'Subtítulo del sitio', css: "font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;margin:0;width:560px" },
     paragraph: { tag: 'p', text: 'Escribe aquí tu texto. Haz doble clic para editarlo.', css: 'font-size:18px;line-height:1.5;margin:0;width:520px' },
-    neon:      { tag: 'p', text: 'TEXTO NEÓN', css: `font-family:'Orbitron',sans-serif;font-size:48px;font-weight:800;color:${GREEN};text-shadow:0 0 6px ${GREEN},0 0 22px ${GREEN};margin:0;width:520px` },
-    button:    { tag: 'a', text: 'BOTÓN', attrs: { href: '#' }, css: BTN + `background:${GREEN};color:#050805;` },
-    neonbtn:   { tag: 'a', text: 'NEÓN', attrs: { href: '#' }, css: BTN + `background:#050805;color:${GREEN};letter-spacing:2px;border:2px solid ${GREEN};box-shadow:0 0 14px ${GREEN}aa,0 0 36px ${GREEN}66;` },
+    neon:      { tag: 'p', text: 'TEXTO NEÓN', css: `font-family:'Orbitron',sans-serif;font-size:48px;font-weight:800;color:#ffffff;margin:0;width:520px` },
+    button:    { tag: 'a', text: 'BOTÓN', attrs: { href: '#' }, css: BTN + `color:#ffffff;` },
+    neonbtn:   { tag: 'a', text: 'NEÓN', attrs: { href: '#' }, css: BTN + `color:#ffffff;letter-spacing:2px;` },
     rect:      { tag: 'div', css: `width:300px;height:200px;background:${GREEN}` },
     circle:    { tag: 'div', css: `width:200px;height:200px;border-radius:50%;background:${GREEN}` },
     line:      { tag: 'div', css: `width:400px;max-width:100%;height:4px;background:${GREEN}` },
-    stripes:   { tag: 'div', css: `width:100%;height:36px;background:repeating-linear-gradient(-45deg,${GREEN} 0 18px,#050805 18px 36px)` }
+    stripes:   { tag: 'div', css: `width:100%;height:36px;background:repeating-linear-gradient(-45deg,${GREEN} 0 18px,transparent 18px 36px)` }
   };
   const alertNoSite = () => alert(tx('Primero abre tu sitio (botón «🌐 Abrir mi sitio»).'));
 
