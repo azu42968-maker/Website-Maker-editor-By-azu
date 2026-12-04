@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Builder · Editor visual de páginas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik+Wet+Paint&family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;800&family=Permanent+Marker&family=Playfair+Display:wght@500;800&family=Poppins:wght@400;600;800&family=Press+Start+2P&family=Rubik:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style id="elementStyle"></style>
+  <link rel="stylesheet" href="builder.css">
+</head>
+<body data-mode="design">
+
+  <!-- ========== Barra superior ========== -->
+  <header class="top">
+    <div class="top__l">
+      <button class="tbtn design-only" id="newBtn" title="Proyecto nuevo">⌂</button>
+      <button class="tbtn" id="undoBtn" title="Deshacer (Ctrl+Z)">↶</button>
+      <button class="tbtn" id="redoBtn" title="Rehacer (Ctrl+Y)">↷</button>
+      <span class="site-name site-only" id="siteName"></span>
+      <input class="title-input design-only" id="projTitle" value="Mi sitio" aria-label="Nombre del proyecto" spellcheck="false">
+    </div>
+    <div class="top__r">
+      <span class="save design-only" id="saveState">Guardado</span>
+      <button class="tbtn tbtn--txt" id="openSiteBtn" title="Elegir la carpeta de tu sitio (con su index.html) y editarlo">🌐 Abrir mi sitio</button>
+      <select class="site-only" id="siteViews" title="Ir a una sección o vista de tu sitio"></select>
+      <button class="tbtn tbtn--txt site-only" id="siteViewBtn" title="Ver el sitio con sus scripts activos">👁 Vista previa</button>
+      <button class="tbtn tbtn--primary site-only" id="siteSaveBtn" title="Descargar el HTML editado (Ctrl+S)">💾 Guardar sitio</button>
+      <a class="donate" id="donateBtn" href="https://paypal.me/AzuJoseph" target="_blank" rel="noopener noreferrer" title="Apoya el desarrollo de Builder con una donación por PayPal">💖 Donar</a>
+      <select id="uiLang" title="Idioma del editor" aria-label="Idioma del editor"><option value="es">🌐 Español</option><option value="en">🌐 English</option></select>
+      <button class="tbtn tbtn--txt" id="themeBtn" title="Cambiar tema claro / oscuro">☀ Tema</button>
+      <button class="tbtn tbtn--txt design-only" id="openProj">📂 Abrir</button>
+      <button class="tbtn tbtn--txt design-only" id="saveProj">💾 Guardar</button>
+      <button class="tbtn tbtn--txt design-only" id="previewBtn">👁 Vista previa</button>
+      <button class="tbtn tbtn--primary design-only" id="exportBtn">⬇ Exportar</button>
+      <input type="file" id="projInput" accept=".json,application/json" hidden>
+      <input type="file" id="siteInput" multiple hidden>
+      <input type="file" id="siteDirInput" webkitdirectory multiple hidden>
+    </div>
+  </header>
+
+  <!-- ========== Barra contextual ========== -->
+  <div class="ctx design-only" id="ctx">
+    <span class="ctx__hint" id="ctxHint">Haz clic en un elemento para editarlo · doble clic en un texto para escribir · arrastra para mover</span>
+
+    <div class="ctx__tools" id="ctxTools" hidden>
+      <div class="grp" data-show="text,button,ticker,faq,cards,table,fab,audio,search">
+        <select data-prop="font" id="cFont" title="Fuente"></select>
+        <label class="num">Tam <input type="number" data-prop="size" min="6" max="400" step="1"></label>
+        <button class="tb" id="cBold" title="Negrita"><b>B</b></button>
+        <button class="tb" id="cItalic" title="Cursiva"><i>I</i></button>
+        <button class="tb" data-set="align:left" title="Izquierda">Izq</button>
+        <button class="tb" data-set="align:center" title="Centro">Cen</button>
+        <button class="tb" data-set="align:right" title="Derecha">Der</button>
+        <label class="num">Esp <input type="number" data-prop="ls" min="-10" max="60" step="1" title="Espaciado de letras"></label>
+        <label class="num">Int <input type="number" data-prop="lh" min="0.8" max="3" step="0.05" title="Interlineado"></label>
+      </div>
+
+      <div class="grp" data-show="text,button,ticker,faq,cards,table,fab,audio,search">
+        <label class="col">Texto <input type="color" data-prop="color"></label>
+      </div>
+
+      <div class="grp" data-show="button,rect,circle,stripes,ticker,faq,cards,embed,table,video,fab,audio,search">
+        <label class="col">Relleno <input type="color" data-prop="fill"></label>
+      </div>
+      <div class="grp" data-show="stripes,fab,audio">
+        <label class="col" title="Franja: segundo color · Flotantes: fondo del panel">Color 2 <input type="color" data-prop="fill2"></label>
+      </div>
+
+      <div class="grp" data-show="button,rect,image,faq,cards,embed,table,video,fab,audio,search">
+        <label class="num">Radio <input type="number" data-prop="radius" min="0" max="400" step="1"></label>
+      </div>
+      <div class="grp" data-show="button,rect,circle,image,ticker,faq,cards,embed,table,video,fab,audio,search">
+        <label class="num">Borde <input type="number" data-prop="bw" min="0" max="40" step="1"></label>
+        <label class="col"><input type="color" data-prop="bc" title="Color del borde"></label>
+      </div>
+
+      <div class="grp" data-show="ticker,fab,audio,search"><input type="text" data-prop="text" class="link-input" placeholder="Texto (ticker / etiqueta del botón)" spellcheck="false"></div>
+      <div class="grp" data-show="faq,cards,table"><textarea data-prop="text" class="link-input" rows="1" style="height:30px;min-width:380px;resize:vertical" placeholder="FAQ: Pregunta :: Respuesta · Tarjetas: Título :: Subtítulo :: etiqueta :: imagen :: descripción :: enlace :: texto botón :: descarga · Tabla: celda :: celda (una fila por línea)" spellcheck="false"></textarea></div>
+      <div class="grp" data-show="fab"><textarea data-prop="text2" class="link-input" rows="1" style="height:30px;min-width:320px;resize:vertical" placeholder="Enlaces del panel: Etiqueta :: https://… (una por línea)" spellcheck="false"></textarea></div>
+      <div class="grp" data-show="audio,fab"><input type="text" data-prop="ptitle" class="link-input" placeholder="Título del panel" spellcheck="false"></div>
+      <div class="grp" data-bil data-show="text,button,ticker,faq,cards,table,search,fab"><textarea data-prop="en" class="link-input" rows="1" style="height:30px;min-width:280px;resize:vertical" placeholder="🌐 English: el mismo texto en inglés (vacío = se queda en español)" spellcheck="false"></textarea></div>
+      <div class="grp" data-bil data-show="fab"><textarea data-prop="en2" class="link-input" rows="1" style="height:30px;min-width:240px;resize:vertical" placeholder="🌐 Enlaces del panel en inglés (solo etiquetas, mismo orden)" spellcheck="false"></textarea></div>
+      <div class="grp" data-bil data-show="audio,fab"><input type="text" data-prop="enp" class="link-input" placeholder="🌐 Panel title (EN)" spellcheck="false"></div>
+      <div class="grp" data-show="audio,fab">
+        <label class="num">Lado <select data-prop="fside"><option value="right">Derecha</option><option value="left">Izquierda</option></select></label>
+        <label class="num">Margen <input type="number" data-prop="gap" min="0" max="200" step="2" title="Distancia al borde de la pantalla"></label>
+      </div>
+      <div class="grp" data-show="cards">
+        <label class="col">Botón <input type="color" data-prop="btn"></label>
+        <label class="col">Txt botón <input type="color" data-prop="btnc"></label>
+        <label class="num">Prop. img <input type="number" data-prop="ratio" min="0.3" max="4" step="0.1" title="Ancho / alto de la imagen de cada tarjeta"></label>
+        <label class="num"><input type="checkbox" data-prop="showtag"> Etiqueta</label>
+      </div>
+      <div class="grp" data-show="table"><label class="num"><input type="checkbox" data-prop="head"> Encabezado</label></div>
+      <div class="grp" data-show="cards">
+        <label class="num">Cols <input type="number" data-prop="cols" min="1" max="6" step="1" title="Columnas en esta vista (escritorio / celular)"></label>
+        <label class="num">Sep <input type="number" data-prop="gap" min="0" max="80" step="2" title="Separación entre tarjetas"></label>
+      </div>
+      <div class="grp" data-show="embed,video,audio"><input type="text" data-prop="src" class="link-input" placeholder="URL del embed o ruta del archivo (.mp4 / .mp3)" spellcheck="false"></div>
+      <div class="grp" data-show="video"><input type="text" data-prop="poster" class="link-input" placeholder="Portada del video (ruta o URL)" spellcheck="false"></div>
+      <div class="grp" data-show="image">
+        <input type="text" data-prop="url" class="link-input" placeholder="Ruta o URL de imagen (files/x.webp)" spellcheck="false">
+        <input type="text" data-prop="alt" class="link-input" placeholder="Texto alternativo" spellcheck="false">
+      </div>
+      <div class="grp" data-show="text"><label class="num">Etiqueta HTML <select data-prop="tag"><option value="">div</option><option value="h1">h1</option><option value="h2">h2</option><option value="h3">h3</option><option value="h4">h4</option><option value="p">p</option></select></label></div>
+
+      <div class="grp">
+        <label class="num">Opac. <input type="range" data-prop="opacity" min="0" max="100" step="1"></label>
+        <button class="tb" id="cGlow" title="Brillo neón">✦ Brillo</button>
+        <input type="color" data-prop="glow" id="cGlowColor" title="Color del brillo">
+      </div>
+
+      <div class="grp" data-show="text,button,image">
+        <label class="num">Enlace <input type="text" data-prop="link" placeholder="https://… o #page-2" class="link-input" spellcheck="false"></label>
+        <label class="num">Descarga <input type="text" data-prop="dl" placeholder="nombre.zip o auto" class="link-input" style="width:110px" spellcheck="false" title="Si lo llenas, el enlace descarga el archivo. «auto» usa su nombre original"></label>
+      </div>
+
+      <div class="grp" data-show="text,button,rect,circle,stripes,ticker,faq,cards,embed,table,video,image,search">
+        <input type="text" data-prop="bg" class="link-input" placeholder="Fondo CSS (degradado, rgba, url…)" spellcheck="false" title="Reemplaza el color de relleno. Ej: linear-gradient(90deg,#000,transparent)">
+        <input type="text" data-prop="bcc" class="link-input" style="width:130px" placeholder="Borde CSS (rgba…)" spellcheck="false" title="Reemplaza el color del borde">
+        <input type="text" data-prop="shadow" class="link-input" style="width:150px" placeholder="Sombra CSS" spellcheck="false" title="box-shadow. Ej: 8px 8px 0 #005c00">
+      </div>
+
+      <div class="grp grp--end">
+        <button class="tb" id="cBack" title="Enviar atrás">⇣</button>
+        <button class="tb" id="cFwd" title="Traer al frente">⇡</button>
+        <button class="tb" id="cDup" title="Duplicar (Ctrl+D)">⧉</button>
+        <button class="tb tb--danger" id="cDel" title="Eliminar (Supr)">🗑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Modo sitio: barra contextual ========== -->
+  <div class="ctx site-only" id="siteCtx">
+    <span class="ctx__hint" id="siteHint">Haz clic en cualquier parte de tu página para seleccionarla · arrástrala para moverla (Alt desactiva las guías) · las manijas cambian el tamaño · flechas para ajustar · doble clic para escribir · los scripts están en pausa mientras editas</span>
+    <div class="ctx__tools" id="siteTools" hidden>
+      <div class="grp"><div class="crumbs" id="crumbs"></div></div>
+      <div class="grp">
+        <label class="num">Tam <input type="number" id="sSize" min="6" max="400" step="1"></label>
+        <button class="tb" id="sBold" title="Negrita"><b>B</b></button>
+        <button class="tb" id="sItalic" title="Cursiva"><i>I</i></button>
+        <button class="tb" data-salign="left" title="Izquierda">Izq</button>
+        <button class="tb" data-salign="center" title="Centro">Cen</button>
+        <button class="tb" data-salign="right" title="Derecha">Der</button>
+      </div>
+      <div class="grp">
+        <label class="col">Texto <input type="color" id="sColor"></label>
+        <label class="col">Fondo <input type="color" id="sBg"></label>
+        <label class="col" id="sBtnLbl" hidden title="Color del botón (fondo y borde), aunque el sitio lo defina con variables o :hover">Botón <input type="color" id="sBtn"></label>
+        <label class="num">Radio <input type="number" id="sRadius" min="0" max="400" step="1"></label>
+        <label class="num">Opac. <input type="range" id="sOpacity" min="0" max="100" step="1"></label>
+      </div>
+      <div class="grp" id="sTextGrp"><input type="text" id="sText" placeholder="Texto" class="link-input" spellcheck="false"></div>
+      <div class="grp" id="sLinkGrp"><input type="text" id="sLink" placeholder="Enlace / ruta de imagen" class="link-input" spellcheck="false"></div>
+      <div class="grp" id="sImgGrp">
+        <button class="tb" id="sImgBtn" title="Poner una imagen o logo de tu sitio (o subir una) en lugar del texto">🖼 Imagen</button>
+        <label class="num" id="sHueLbl">Tono <input type="range" id="sHue" min="0" max="360" step="1" title="Cambia el color de la imagen (0 = el original)"></label>
+        <label class="num" id="sBriLbl">Brillo <input type="range" id="sBri" min="0" max="200" step="1" title="100 = el original"></label>
+      </div>
+      <div class="grp grp--end">
+        <button class="tb" id="sGo" title="Ir a donde apunta este enlace (también Ctrl+clic)">↗ Ir</button>
+        <button class="tb" id="sUp" title="Subir en el orden">⇡</button>
+        <button class="tb" id="sDown" title="Bajar en el orden">⇣</button>
+        <button class="tb" id="sDup" title="Duplicar">⧉</button>
+        <button class="tb tb--danger" id="sDel" title="Eliminar (Supr)">🗑</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- ========== Barra lateral ========== -->
+    <nav class="rail" id="rail">
+      <button class="rail__btn active" data-panel="elements"><span>▦</span>Elementos</button>
+      <button class="rail__btn" data-panel="text"><span>T</span>Texto</button>
+      <button class="rail__btn" data-panel="images"><span>🖼</span>Imágenes</button>
+      <button class="rail__btn" data-panel="bg"><span>◐</span>Fondo</button>
+      <button class="rail__btn design-only" data-panel="fx"><span>✺</span>Efectos</button>
+      <button class="rail__btn" data-panel="layers"><span>☰</span>Capas</button>
+      <button class="rail__btn design-only" data-panel="seo"><span>⚙</span>Sitio</button>
+      <button class="rail__btn" data-panel="code"><span>&lt;/&gt;</span>Código</button>
+    </nav>
+
+    <aside class="panel">
+      <section class="pp active" data-pp="elements">
+        <h3>Elementos</h3>
+        <div class="grid2">
+          <button class="addbtn" data-add="button">Botón</button>
+          <button class="addbtn" data-add="neonbtn">Botón neón</button>
+          <button class="addbtn" data-add="rect">Rectángulo</button>
+          <button class="addbtn" data-add="circle">Círculo</button>
+          <button class="addbtn" data-add="line">Línea</button>
+          <button class="addbtn" data-add="stripes">Franja rayada</button>
+          <button class="addbtn design-only" data-add="ticker">Ticker (texto corrido)</button>
+          <button class="addbtn design-only" data-add="cards">Tarjetas (filtrables)</button>
+          <button class="addbtn design-only" data-add="faq">Preguntas (FAQ)</button>
+          <button class="addbtn design-only" data-add="embed">Embed (YouTube…)</button>
+          <button class="addbtn design-only" data-add="video">Video (.mp4)</button>
+          <button class="addbtn design-only" data-add="table">Tabla</button>
+          <button class="addbtn design-only" data-add="search">Buscador (tarjetas)</button>
+          <button class="addbtn design-only" data-add="audio">Reproductor flotante</button>
+          <button class="addbtn design-only" data-add="fab">Panel flotante</button>
+        </div>
+      </section>
+
+      <section class="pp" data-pp="text">
+        <h3>Texto</h3>
+        <button class="addbtn addbtn--wide" data-add="title"><span class="s-title">Título grande</span></button>
+        <button class="addbtn addbtn--wide" data-add="subtitle"><span class="s-sub">Subtítulo</span></button>
+        <button class="addbtn addbtn--wide" data-add="paragraph"><span class="s-par">Párrafo de texto</span></button>
+        <button class="addbtn addbtn--wide" data-add="neon"><span class="s-neon">TEXTO NEÓN</span></button>
+      </section>
+
+      <section class="pp" data-pp="images">
+        <h3>Imágenes</h3>
+        <button class="addbtn addbtn--wide" id="addImgBtn">⬆ Subir imagen</button>
+        <button class="addbtn addbtn--wide site-only" id="addAssetBtn">📁 Elegir de mi sitio</button>
+        <input type="file" id="imgInput" accept="image/*" hidden>
+      </section>
+
+      <section class="pp" data-pp="bg">
+        <h3>Fondo de la página</h3>
+        <label class="row">Color <input type="color" id="bgColor"></label>
+        <div class="presets" id="bgPresets"></div>
+        <div class="row">
+          <button class="addbtn" id="bgImgBtn">Imagen de fondo</button>
+          <button class="addbtn" id="bgImgClear">Quitar</button>
+        </div>
+        <input type="file" id="bgImgInput" accept="image/*" hidden>
+        <label class="row design-only">Nombre / enlace <input type="text" id="pageName" placeholder="page-1" spellcheck="false"></label>
+        <label class="row design-only">Grupo de páginas <input type="text" id="pageGroup" placeholder="(ninguno)" spellcheck="false"></label>
+        <label class="row">Imagen por ruta <input type="text" id="pageBgUrl" placeholder="files/fondo.webp" spellcheck="false"></label>
+        <label class="row">Oscurecer fondo (%) <input type="number" id="pageShade" min="0" max="95" step="5"></label>
+        <label class="row"><input type="checkbox" id="pageBgFix"> Fondo fijo al hacer scroll</label>
+        <label class="row design-only">Transición
+          <select id="pageTrans">
+            <option value="none">Ninguna</option>
+            <option value="fade">Desvanecer</option>
+            <option value="slide">Deslizar</option>
+            <option value="zoom">Zoom</option>
+            <option value="wipe">Cortina</option>
+            <option value="glitch">Glitch</option>
+          </select>
+        </label>
+        <label class="row design-only"><input type="checkbox" id="siteTabs"> Una página a la vez (pestañas)</label>
+        <label class="row design-only">Alto (px) <input type="number" id="pageH" min="300" max="5000" step="10"></label>
+      </section>
+
+      <section class="pp" data-pp="fx" id="fxPanel">
+        <h3>Efectos del elemento</h3>
+        <p class="note" id="fxHint">Selecciona un elemento del lienzo para darle efectos.</p>
+        <label class="row">Rotar (°) <input type="number" data-prop="rot" min="-180" max="180" step="1"></label>
+        <label class="row">Inclinar (°) <input type="number" data-prop="skew" min="-60" max="60" step="1"></label>
+        <label class="row">Desenfoque (px) <input type="number" data-prop="blur" min="0" max="40" step="1"></label>
+        <label class="row">Cristal / fondo borroso <input type="number" data-prop="bdrop" min="0" max="40" step="1"></label>
+        <label class="row">Contorno del texto <input type="number" data-prop="stroke" min="0" max="12" step="0.5"> <input type="color" data-prop="strokeC"></label>
+        <label class="row">Texto degradado hasta <input type="color" data-prop="tg"> <button class="addbtn" data-clear="tg">Quitar</button></label>
+        <label class="row">Animación
+          <select data-prop="anim">
+            <option value="">Ninguna</option>
+            <option value="float">Flotar</option>
+            <option value="pulse">Pulso</option>
+            <option value="flicker">Parpadeo neón</option>
+            <option value="glitch">Glitch</option>
+            <option value="spin">Girar</option>
+            <option value="flow">Flujo (texto degradado)</option>
+          </select>
+        </label>
+        <label class="row">Duración (s) <input type="number" data-prop="spd" min="0.2" max="120" step="0.1"></label>
+        <label class="row">Entrada
+          <select data-prop="enter">
+            <option value="">Ninguna</option>
+            <option value="fade">Aparecer</option>
+            <option value="up">Subir</option>
+            <option value="left">Desde la izquierda</option>
+            <option value="zoom">Zoom</option>
+          </select>
+        </label>
+        <label class="row">Retraso de entrada (s) <input type="number" data-prop="delay" min="0" max="10" step="0.1"></label>
+
+        <h3>Al pasar el mouse</h3>
+        <label class="row">Relleno <input type="color" data-prop="hvFill"> <button class="addbtn" data-clear="hvFill">Quitar</button></label>
+        <label class="row">Texto <input type="color" data-prop="hvColor"> <button class="addbtn" data-clear="hvColor">Quitar</button></label>
+        <label class="row">Escala (%) <input type="number" data-prop="hvScale" min="50" max="200" step="1"></label>
+        <label class="row">Subir (px) <input type="number" data-prop="lift" min="0" max="40" step="1"></label>
+        <label class="row">Borde <input type="text" data-prop="hvBc" placeholder="#00ff00" spellcheck="false"> <button class="addbtn" data-clear="hvBc">Quitar</button></label>
+        <label class="row">Sombra <input type="text" data-prop="hvShadow" placeholder="0 0 30px #0f0" spellcheck="false"> <button class="addbtn" data-clear="hvShadow">Quitar</button></label>
+
+        <h3>Enlace activo (menú)</h3>
+        <label class="row">Relleno <input type="color" data-prop="acFill"> <button class="addbtn" data-clear="acFill">Quitar</button></label>
+        <label class="row">Texto <input type="color" data-prop="acColor"> <button class="addbtn" data-clear="acColor">Quitar</button></label>
+
+        <h3>Celular y menú</h3>
+        <label class="row"><input type="checkbox" data-prop="hide"> Ocultar en esta vista (PC o celular)</label>
+        <label class="row"><input type="checkbox" data-prop="menu"> Menú desplegable (solo celular)</label>
+
+        <h3>Filtros</h3>
+
+        <h3>Cabecera</h3>
+        <label class="row"><input type="checkbox" data-prop="shared"> Mostrar en todas las páginas y fijar arriba</label>
+        <label class="row">Solo en el grupo <input type="text" data-prop="sg" placeholder="(todas)" spellcheck="false"></label>
+      </section>
+
+      <section class="pp" data-pp="layers">
+        <h3>Capas <small id="layersHint">(arriba = al frente)</small></h3>
+        <div class="layers" id="layersList"></div>
+      </section>
+
+      <section class="pp" data-pp="seo">
+        <h3>Ajustes del sitio</h3>
+        <label class="lbl">Descripción (SEO)</label>
+        <textarea id="seoDesc" rows="3" style="width:100%;padding:.5rem;border:1px solid var(--border);border-radius:6px;background:var(--bg-input);color:var(--text);resize:vertical" placeholder="Qué es tu sitio, en una o dos frases" spellcheck="false"></textarea>
+        <label class="row"><input type="checkbox" id="seoZoom"> Escalado nativo (zoom)</label>
+        <label class="row">Idioma <input type="text" id="seoLang" placeholder="es" spellcheck="false"></label>
+        <label class="row">Icono (emoji o ruta) <input type="text" id="seoIcon" placeholder="🧪 o files/icon.webp" spellcheck="false"></label>
+        <label class="row">Color del navegador <input type="color" id="seoTheme"></label>
+
+        <h3 style="margin-top:1.1rem">Idiomas del sitio (ES / EN)</h3>
+        <label class="row"><input type="checkbox" id="seoBil"> Sitio bilingüe (español + inglés)</label>
+        <label class="row">Idioma inicial <select id="seoDefLang"><option value="es">Español</option><option value="en">English</option></select></label>
+        <label class="row"><input type="checkbox" id="seoLangBtn"> Mostrar botón ES | EN flotante</label>
+        <label class="row">Posición del botón <select id="seoLangPos"><option value="bc">Abajo, centro</option><option value="bl">Abajo, izquierda</option><option value="br">Abajo, derecha</option><option value="tr">Arriba, derecha</option></select></label>
+        <label class="lbl">Título del sitio en inglés</label>
+        <input type="text" id="seoTitleEn" placeholder="My site" spellcheck="false" style="width:100%;height:30px;padding:0 .5rem;border:1px solid var(--border);border-radius:6px;background:var(--bg-input);color:var(--text)">
+        <label class="lbl">Descripción (SEO) en inglés</label>
+        <textarea id="seoDescEn" rows="2" style="width:100%;padding:.5rem;border:1px solid var(--border);border-radius:6px;background:var(--bg-input);color:var(--text);resize:vertical" placeholder="What your site is, in one or two sentences" spellcheck="false"></textarea>
+      </section>
+
+      <section class="pp" data-pp="code">
+        <h3>Código extra</h3>
+        <label class="lbl">CSS personalizado</label>
+        <textarea id="customCss" spellcheck="false" placeholder="#e3:hover { filter: brightness(1.3); }"></textarea>
+        <label class="lbl">JS personalizado</label>
+        <textarea id="customJs" spellcheck="false" placeholder="console.log('Hola');"></textarea>
+      </section>
+    </aside>
+
+    <!-- ========== Lienzo ========== -->
+    <main class="canvas-area" id="canvasArea">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="artboard" id="artboard">
+          <div class="layer" id="layer"></div>
+          <div class="overlay" id="overlay">
+            <div class="guide guide--v" id="guideV"></div>
+            <div class="guide guide--h" id="guideH"></div>
+            <div class="selbox" id="selBox" hidden>
+              <span class="sizelbl" id="sizeLbl"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========== Modo sitio: lienzo ========== -->
+    <div class="site-wrap" id="siteWrap">
+      <iframe id="siteFrame" sandbox="allow-same-origin" title="Tu sitio"></iframe>
+      <div class="site-empty" id="siteEmpty">
+        <h3>Abre tu sitio</h3>
+        <p data-i18n-html="sitehelp">Elige la <b>carpeta</b> de tu sitio: se usa su index.html y se cargan solos el CSS, JS e imágenes. Los cambios se guardan en el HTML; tus CSS y JS no se modifican.</p>
+        <button class="tbtn tbtn--primary" id="siteEmptyBtn">📁 Elegir carpeta</button>
+        <button class="tbtn tbtn--txt" id="siteEmptyFilesBtn">o elegir archivos sueltos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Barra inferior ========== -->
+  <footer class="bottom">
+    <div class="pages" id="pagesBar"></div>
+    <div class="zoom site-only">
+      <button class="tb" id="siteDesk" title="Ver en ancho de escritorio">🖥 Escritorio</button>
+      <button class="tb" id="siteMob" title="Ver en ancho de móvil">📱 Móvil</button>
+    </div>
+    <div class="zoom design-only">
+      <button class="tb" id="viewD" title="Diseñar la versión de escritorio (1280 px)">🖥 PC</button>
+      <button class="tb" id="viewM" title="Diseñar la versión de celular (390 px)">📱 Celular</button>
+      <button class="tb" id="autoStack" title="Acomoda textos, botones e imágenes en una columna" hidden>Auto-acomodar</button>
+      <button class="tb" id="zoomOut">−</button>
+      <input type="range" id="zoomRange" min="15" max="200" value="60">
+      <button class="tb" id="zoomIn">+</button>
+      <span id="zoomLbl">60%</span>
+      <button class="tb" id="zoomFit">Ajustar</button>
+    </div>
+  </footer>
+
+  <!-- ========== Vista previa ========== -->
+  <div class="modal" id="previewModal" hidden>
+    <div class="modal__bar">
+      <strong>Vista previa</strong>
+      <div>
+        <button class="tbtn tbtn--txt" id="devDesk">Escritorio</button>
+        <button class="tbtn tbtn--txt" id="devMob">Móvil</button>
+        <button class="tbtn tbtn--txt" id="closePreview">✕ Cerrar</button>
+      </div>
+    </div>
+    <div class="modal__body"><iframe id="prevFrame" title="Vista previa"></iframe></div>
+  </div>
+
+  <!-- ========== Elegir imagen (assets del sitio) ========== -->
+  <div class="dialog" id="assetDialog" hidden>
+    <div class="dialog__box" role="dialog" aria-modal="true" style="width:min(620px,100%)">
+      <h3>Elegir imagen</h3>
+      <p class="note">Imágenes de la carpeta de tu sitio, o sube una nueva desde tu PC.</p>
+      <div class="assets" id="assetGrid"></div>
+      <p class="note" id="assetEmpty" hidden>No encontré imágenes en los archivos cargados. Abre la carpeta completa de tu sitio o sube una.</p>
+      <button class="addbtn addbtn--wide" id="assetUpload">⬆ Subir desde mi PC</button>
+      <input type="file" id="assetInput" accept="image/*" hidden>
+      <button class="tbtn tbtn--txt" id="assetClose">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- ========== Exportar ========== -->
+  <div class="dialog" id="exportDialog" hidden>
+    <div class="dialog__box" role="dialog" aria-modal="true">
+      <h3>Exportar sitio</h3>
+      <p class="note">Elige cómo quieres descargarlo.</p>
+      <button class="addbtn addbtn--wide" id="exp3">3 archivos<br><small>index.html + styles.css + script.js</small></button>
+      <button class="addbtn addbtn--wide" id="exp1">1 solo archivo<br><small>sitio.html (todo incluido)</small></button>
+      <a class="donate donate--big" href="https://paypal.me/AzuJoseph" target="_blank" rel="noopener noreferrer">💖 Apoyar el proyecto por PayPal<small>paypal.me/AzuJoseph</small></a>
+      <button class="tbtn tbtn--txt" id="expClose">Cancelar</button>
+    </div>
+  </div>
+
+  <script src="builder-i18n.js"></script>
+  <script src="builder.js"></script>
+  <script src="builder-site.js"></script>
+</body>
+</html>
