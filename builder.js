@@ -1606,7 +1606,73 @@ ${body}
     if (document.body.dataset.mode === 'site') renderPagesBar(); else renderAll();
   });
 
-  window.__builder = { renderAll, renderPagesBar, updateUndo, fit };
+  /* ---------- API para el asistente de IA (builder-ai.js) ---------- */
+  const AI_TYPES = ['title', 'subtitle', 'paragraph', 'neon', 'button', 'neonbtn', 'rect', 'circle', 'line', 'ticker', 'faq', 'cards', 'table', 'search'];
+  const AI_ALIAS = { text: 'paragraph', texto: 'paragraph', parrafo: 'paragraph', 'párrafo': 'paragraph', titulo: 'title', 'título': 'title', subtitulo: 'subtitle', 'subtítulo': 'subtitle',
+    boton: 'button', 'botón': 'button', rectangulo: 'rect', 'rectángulo': 'rect', circulo: 'circle', 'círculo': 'circle', linea: 'line', 'línea': 'line', tabla: 'table', buscador: 'search' };
+  const AI_NUM = { x: [0, 5000], y: [0, 20000], w: [8, 5000], h: [2, 5000], size: [6, 300], weight: [100, 900], radius: [0, 999], bw: [0, 60], opacity: [0, 100] };
+  const AI_COLOR = /^(transparent|#[0-9a-f]{3,8}|[a-z]{3,20}|(rgb|hsl)a?\([0-9.,%\s/-]+\)|(linear|radial)-gradient\([#a-z0-9(),.%\s-]+\))$/i;
+  const AI_LINK = /^(https?:\/\/|mailto:|tel:|#|\/|\.\/)/i;
+
+  const aiApi = {
+    types: AI_TYPES,
+    // Resumen de la página actual para que la IA sepa qué ya existe
+    context() {
+      const p = page();
+      return {
+        w: CW(), h: p.h, mobile: S.view === 'm',
+        els: p.els.slice(0, 30).map((e) => ({ id: e.id, type: e.type, text: String(e.text || '').replace(/\s+/g, ' ').slice(0, 30), x: Math.round(e.x), y: Math.round(e.y), w: Math.round(e.w), h: Math.round(e.h) }))
+      };
+    },
+    // Agrega elementos al lienzo y código al JS personalizado, todo en un solo paso del historial (un Ctrl+Z lo deshace)
+    apply(items, js, opts = {}) {
+      const ids = {};
+      let last = null, added = 0;
+      (Array.isArray(items) ? items : []).slice(0, 25).forEach((it) => {
+        if (!it || typeof it !== 'object') return;
+        let key = String(it.type || it.tipo || '').toLowerCase().trim();
+        key = AI_ALIAS[key] || key;
+        if (!AI_TYPES.includes(key)) return;
+        const over = {};
+        Object.keys(AI_NUM).forEach((k) => {
+          const v = Number(it[k]);
+          if (it[k] !== '' && it[k] != null && Number.isFinite(v)) over[k] = clamp(Math.round(v), AI_NUM[k][0], AI_NUM[k][1]);
+        });
+        ['fill', 'color', 'bc'].forEach((k) => { if (typeof it[k] === 'string' && AI_COLOR.test(it[k].trim())) over[k] = it[k].trim(); });
+        if (typeof it.text === 'string') over.text = it.text.slice(0, 2000);
+        if (typeof it.link === 'string' && AI_LINK.test(it.link.trim())) over.link = it.link.trim().slice(0, 500);
+        if (FONTS.includes(it.font)) over.font = it.font;
+        if (['left', 'center', 'right'].includes(it.align)) over.align = it.align;
+        const el = newEl(S, key, over);
+        if (el.w > CW()) el.w = CW();
+        if (S.view === 'm' && el.type === 'cards') el.cols = 1;
+        if (over.x === undefined && key !== 'stripes') el.x = Math.round((CW() - el.w) / 2 + (addCount % 5) * 24);
+        if (over.y === undefined) el.y = Math.round(Math.max(20, (page().h - el.h) / 2 + (addCount % 5) * 24));
+        if (el.x + el.w > CW()) el.x = Math.max(0, CW() - el.w);
+        addCount++;
+        page().els.push(el);
+        added++; last = el;
+        const ref = String(it.ref || '').trim();
+        if (/^[A-Za-z_][A-Za-z0-9_]{0,30}$/.test(ref)) ids[ref] = el.id;
+      });
+
+      let missing = [], jsLines = 0;
+      if (typeof js === 'string' && js.trim()) {
+        const code = js.replace(/\{\{\s*([A-Za-z_]\w*)\s*\}\}/g, (m, r) => { if (ids[r]) return ids[r]; missing.push(r); return m; });
+        const label = String(opts.label || '').replace(/\s+/g, ' ').replace(/\*\//g, '* /').slice(0, 70);
+        const block = `/* IA: ${label} */\n(function () {\n${code.trim()}\n})();`;
+        S.js = opts.replace || !S.js.trim() ? block : S.js.replace(/\s+$/, '') + '\n\n' + block;
+        $('#customJs').value = S.js;
+        jsLines = code.trim().split('\n').length;
+      }
+      if (added) renderLayer();
+      if (last) select(last.id);
+      commit();
+      return { added, jsLines, ids, missing };
+    }
+  };
+
+  window.__builder = { renderAll, renderPagesBar, updateUndo, fit, ai: aiApi };
   renderAll();
   pushHist();
   requestAnimationFrame(fit);

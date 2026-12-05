@@ -328,6 +328,42 @@
       </section>
 
       <section class="pp" data-pp="code">
+        <div class="ai design-only" id="aiBox">
+          <h3>Asistente IA <small>gratis, corre en tu navegador</small></h3>
+          <label class="lbl" for="aiPrompt">¿Qué quieres crear?</label>
+          <textarea id="aiPrompt" rows="4" spellcheck="false" placeholder="Ej: un botón que cambie el color de la página cada vez que lo toco"></textarea>
+          <div class="ai__ex">
+            <button type="button" class="ai__chip" data-ai-ex="Un contador con un botón que sume 1 en cada clic">Contador</button>
+            <button type="button" class="ai__chip" data-ai-ex="Un botón que cambie el color de fondo de la página cada vez que lo toco">Cambiar color</button>
+            <button type="button" class="ai__chip" data-ai-ex="El juego de la serpiente con las flechas del teclado y un marcador de puntos">Serpiente</button>
+            <button type="button" class="ai__chip" data-ai-ex="Un juego de memoria con parejas de emojis">Memoria</button>
+          </div>
+          <div class="row"><label for="aiEngine">Motor</label>
+            <select id="aiEngine">
+              <option value="auto">Automático</option>
+              <option value="chrome">IA de Chrome</option>
+              <option value="webllm">WebLLM</option>
+            </select>
+          </div>
+          <div class="row" id="aiModelRow"><label for="aiModel">Modelo WebLLM</label>
+            <select id="aiModel">
+              <option value="light">Ligero (~1 GB)</option>
+              <option value="medium" selected>Equilibrado (~2,5 GB)</option>
+              <option value="strong">Potente (~5 GB)</option>
+            </select>
+          </div>
+          <label class="row"><input type="checkbox" id="aiReplace"> Reemplazar el JS actual</label>
+          <div class="ai__btns">
+            <button type="button" class="addbtn ai__go" id="aiGo">✨ Generar</button>
+            <button type="button" class="addbtn" id="aiStop" hidden>Detener</button>
+          </div>
+          <div class="ai__bar" id="aiBar" hidden><i id="aiBarFill"></i></div>
+          <p class="note" id="aiStatus" role="status" aria-live="polite"></p>
+          <pre class="ai__out" id="aiOut" hidden></pre>
+          <button type="button" class="addbtn addbtn--wide" id="aiPreview" hidden>▶ Ver vista previa</button>
+          <p class="note">Agrega elementos al lienzo y el código al JS personalizado de abajo. La primera vez se descarga el modelo; después queda guardado en tu navegador.</p>
+        </div>
+
         <h3>Código extra</h3>
         <label class="lbl">CSS personalizado</label>
         <textarea id="customCss" spellcheck="false" placeholder="#e3:hover { filter: brightness(1.3); }"></textarea>
@@ -423,6 +459,7 @@
 
   <script src="builder-i18n.js"></script>
   <script src="builder.js"></script>
+  <script src="builder-ai.js"></script>
   <script src="builder-site.js"></script>
 </body>
 </html>
